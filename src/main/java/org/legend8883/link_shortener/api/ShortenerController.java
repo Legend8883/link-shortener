@@ -1,6 +1,7 @@
 package org.legend8883.link_shortener.api;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -9,10 +10,9 @@ import org.legend8883.link_shortener.api.dto.ShortenerResponse;
 import org.legend8883.link_shortener.domain.ShortenerService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
+
+import java.net.URI;
 
 @Tag(name = "Сокращение ссылок")
 @RestController
@@ -30,4 +30,18 @@ public class ShortenerController {
                 .status(HttpStatus.CREATED)
                 .body(shortenerService.createShortUrl(request));
     }
+
+    @Operation(summary = "Переход по короткой ссылке")
+    @GetMapping("/{url_code}")
+    public ResponseEntity<Void> redirect(
+            @Parameter(description = "Код короткой ссылки")
+            @PathVariable("url_code") String urlCode
+    ) {
+        String fullUrl = shortenerService.redirect(urlCode);
+        return ResponseEntity
+                .status(HttpStatus.FOUND)
+                .location(URI.create(fullUrl))
+                .build();
+    }
+
 }
