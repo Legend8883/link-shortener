@@ -6,21 +6,26 @@ import org.legend8883.link_shortener.api.dto.ShortenerCreateRequest;
 import org.legend8883.link_shortener.api.dto.ShortenerResponse;
 import org.legend8883.link_shortener.db.UrlEntity;
 import org.legend8883.link_shortener.db.UrlRepository;
+import org.legend8883.link_shortener.exception.ShortenerException;
+import org.legend8883.link_shortener.misc.UrlCodeGenerator;
 import org.springframework.stereotype.Service;
-
-import java.security.SecureRandom;
 
 @Service
 @RequiredArgsConstructor
 @Slf4j
 public class ShortenerService {
     private final UrlRepository urlRepository;
-    private final UrlMapper urlMapper;
-    private final static String baseUrl = "http://localhost:8080/shortener/";
+    private final UrlCodeGenerator urlCodeGenerator;
+
+    private final static String BASE_URL = "http://localhost:8080/shortener/";
+    private final static int URL_CODE_LENGTH = 6;
+    private final static int MAX_ATTEMPTS_FOR_URL_CODE_GENERATION = 10;
+
+    //====================================PUBLIC METHODS=======================================================
 
     public ShortenerResponse createShortUrl(ShortenerCreateRequest request) {
-        log.info("Creating short url from long url: {}", request.longUrl());
-        String urlCode = generateRandomUrlCode(6);
+        log.debug("Creating short url from long url: {}", request.longUrl());
+        String urlCode = getUrlCodeWithoutRepetition(URL_CODE_LENGTH);
 
         UrlEntity urlEntity = UrlEntity.builder()
                 .urlLong(request.longUrl())
@@ -29,7 +34,7 @@ public class ShortenerService {
 
         UrlEntity savedUrlEntity = urlRepository.save(urlEntity);
 
-        String shortUrl = baseUrl + savedUrlEntity.getUrlCode();
+        String shortUrl = BASE_URL + savedUrlEntity.getUrlCode();
 
         log.info("Created new short url");
         return new ShortenerResponse(
@@ -38,23 +43,22 @@ public class ShortenerService {
         );
     }
 
+    //TODO сделать редирект
     public String redirect(String urlCode) {
         return null;
     }
 
-    public String generateRandomUrlCode(int length) {
-        String base62 = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
-        int base62Length = base62.length();
+    //====================================PRIVATE METHODS=======================================================
 
-        SecureRandom secureRandom = new SecureRandom();
-        StringBuilder urlCode = new StringBuilder();
+    private String getUrlCodeWithoutRepetition(int length) {
+        for (int i = 0; i < MAX_ATTEMPTS_FOR_URL_CODE_GENERATION; i++) {
+            String urlCode = urlCodeGenerator.generateRandomUrlCode(length);
 
-        for (int i = 0; i < length; i++) {
-            char randomBase62Char = base62.charAt(secureRandom.nextInt(base62Length));
-            urlCode.append(randomBase62Char);
+            if (!urlRepository.existsUrlEntityByUrlCode(urlCode)) {
+                return urlCode;
+            }
         }
 
-        log.info("Generated code: length={}, code={}", length, urlCode);
-        return String.valueOf(urlCode);
+        throw new ShortenerException("The maximum number of attempts to generate the link code has been exceeded");
     }
 }

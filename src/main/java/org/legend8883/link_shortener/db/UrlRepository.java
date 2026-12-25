@@ -5,4 +5,7 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public interface UrlRepository extends JpaRepository<UrlEntity, Long> {
+    boolean existsUrlEntityByUrlCode(String urlCode);
+
+    Object findUrlEntityByUrlCode(String urlCode);
 }
