@@ -43,9 +43,13 @@ public class ShortenerService {
         );
     }
 
-    //TODO сделать редирект
     public String redirect(String urlCode) {
-        return null;
+        log.debug("Redirecting by url code: {}", urlCode);
+
+        UrlEntity urlEntity = urlRepository.findUrlEntityByUrlCode(urlCode)
+                .orElseThrow(() -> new ShortenerException("Url not found"));
+
+        return urlEntity.getUrlLong();
     }
 
     //====================================PRIVATE METHODS=======================================================
