@@ -1,13 +1,13 @@
-package org.legend8883.link_shortener.api;
+package org.legend8883.link_shortener.shortener.api;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.legend8883.link_shortener.api.dto.ShortenerCreateRequest;
-import org.legend8883.link_shortener.api.dto.ShortenerResponse;
-import org.legend8883.link_shortener.domain.ShortenerService;
+import org.legend8883.link_shortener.shortener.api.dto.ShortenerCreateRequest;
+import org.legend8883.link_shortener.shortener.api.dto.ShortenerResponse;
+import org.legend8883.link_shortener.shortener.domain.ShortenerService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;

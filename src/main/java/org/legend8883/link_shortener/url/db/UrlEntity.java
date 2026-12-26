@@ -1,4 +1,4 @@
-package org.legend8883.link_shortener.db;
+package org.legend8883.link_shortener.url.db;
 
 import jakarta.persistence.*;
 import lombok.*;

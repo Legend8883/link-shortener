@@ -1,4 +1,4 @@
-package org.legend8883.link_shortener.misc;
+package org.legend8883.link_shortener.shortener.domain.util;
 
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;

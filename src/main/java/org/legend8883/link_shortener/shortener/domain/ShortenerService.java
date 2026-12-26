@@ -1,13 +1,14 @@
-package org.legend8883.link_shortener.domain;
+package org.legend8883.link_shortener.shortener.domain;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.legend8883.link_shortener.api.dto.ShortenerCreateRequest;
-import org.legend8883.link_shortener.api.dto.ShortenerResponse;
-import org.legend8883.link_shortener.db.UrlEntity;
-import org.legend8883.link_shortener.db.UrlRepository;
-import org.legend8883.link_shortener.exception.ShortenerException;
-import org.legend8883.link_shortener.misc.UrlCodeGenerator;
+import org.legend8883.link_shortener.shortener.api.dto.ShortenerCreateRequest;
+import org.legend8883.link_shortener.shortener.api.dto.ShortenerResponse;
+import org.legend8883.link_shortener.url.db.UrlEntity;
+import org.legend8883.link_shortener.url.db.UrlRepository;
+import org.legend8883.link_shortener.shortener.domain.exception.ShortenerException;
+import org.legend8883.link_shortener.url.domain.exception.UrlNotFoundException;
+import org.legend8883.link_shortener.shortener.domain.util.UrlCodeGenerator;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -47,7 +48,7 @@ public class ShortenerService {
         log.debug("Redirecting by url code: {}", urlCode);
 
         UrlEntity urlEntity = urlRepository.findUrlEntityByUrlCode(urlCode)
-                .orElseThrow(() -> new ShortenerException("Url not found"));
+                .orElseThrow(() -> new UrlNotFoundException("Url not found"));
 
         return urlEntity.getUrlLong();
     }
